@@ -7,8 +7,14 @@ const formatTime = (dateStr) => {
   if (!dateStr) return '';
   const d = new Date(dateStr);
   const now = new Date();
-  const diffMs = now - d;
-  const diffDays = Math.floor(diffMs / 86400000);
+
+  // Compare calendar days by resetting hours
+  const dDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const nowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  const diffMs = nowDate - dDate;
+  const diffDays = Math.round(diffMs / 86400000);
+
   if (diffDays === 0)
     return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   if (diffDays === 1) return 'Yesterday';
