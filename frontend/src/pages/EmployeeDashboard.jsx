@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Menu } from 'lucide-react';
 import Sidebar from '../components/chat/Sidebar';
 import ChatsView from '../components/chat/ChatsView';
 import UsersView from '../components/users/UsersView';
@@ -22,11 +21,11 @@ export default function EmployeeDashboard() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [notificationPermission, setNotificationPermission] = useState(Notification.permission);
 
-  useEffect(() => {
-    if (user && Notification.permission === 'granted') {
-      requestFirebaseToken();
-    }
-  }, [user]);
+  // useEffect(() => {
+  //   if (user && Notification.permission === 'granted') {
+  //     // requestFirebaseToken();
+  //   }
+  // }, [user]);
 
   const handleEnableNotifications = async () => {
     await requestFirebaseToken();
@@ -62,7 +61,7 @@ export default function EmployeeDashboard() {
       />
 
       {/* Main Workspace Area (Renders either ChatWindow OR UsersView) */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative">
+      {/* <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative">
         {notificationPermission === 'default' && (
           <div className="bg-teal-700 text-white px-4 py-2.5 flex items-center justify-between shadow-sm z-10 shrink-0 animate-fade-in">
             <span className="text-xs font-semibold">Enable push notifications so you don't miss any messages!</span>
@@ -76,18 +75,6 @@ export default function EmployeeDashboard() {
           </div>
         )}
 
-        {/* Mobile top trigger */}
-        <div className="md:hidden flex items-center justify-between px-4 py-2.5 bg-white border-b border-slate-200 shrink-0">
-          <button
-            type="button"
-            onClick={() => setMobileSidebarOpen(true)}
-            className="p-2 rounded-xl text-slate-600 hover:bg-slate-100 flex items-center gap-2 text-xs font-bold"
-          >
-            <Menu size={18} />
-            <span>Open Menu</span>
-          </button>
-          <span className="text-xs font-extrabold text-teal-700">Deft Connect</span>
-        </div>
 
         {currentView === 'chat' ? (
           <ChatsView 
@@ -103,7 +90,7 @@ export default function EmployeeDashboard() {
             onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
           />
         )}
-      </div>
+      </div> */}
 
       {/* Admin Action Modals */}
       {user?.role === 'Admin' && (

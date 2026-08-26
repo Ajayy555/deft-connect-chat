@@ -190,7 +190,7 @@ function ConvListPanel({
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={chatSubTab === 'direct' ? 'Search direct chats...' : 'Search groups...'} className="w-full bg-slate-100 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 border border-slate-200 focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition" />
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto py-1">
+      <div className="flex-1 overflow-y-auto min-h-0 py-1">
         {isLoading ? (
           Array.from({ length: 4 }).map((_, i) => <SkeletonConversationItem key={i} />)
         ) : chatSubTab === 'direct' ? (

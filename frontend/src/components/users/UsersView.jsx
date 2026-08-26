@@ -127,36 +127,36 @@ export default function UsersView({ onOpenChat, onAddEmployee, onOpenMobileSideb
       />
 
       {/* ── STATS & SEARCH BAR ───────────────────────── */}
-      <div className="px-3 sm:px-6 pb-2 pt-3 sm:pt-6 space-y-3 sm:space-y-4 max-w-6xl w-full mx-auto">
+      <div className="px-3 sm:px-6 pb-2 pt-3 sm:pt-4 space-y-2 max-w-6xl w-full mx-auto shrink-0">
         {/* Quick Stats Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-3.5 shadow-2xs">
-            <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200/70 flex items-center justify-center text-teal-700">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          <div className="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 flex items-center gap-2 sm:gap-3.5 shadow-2xs">
+            <div className="hidden sm:flex w-10 h-10 rounded-xl bg-teal-50 border border-teal-200/70 items-center justify-center text-teal-700">
               <Users size={18} />
             </div>
             <div>
-              <p className="text-2xs text-slate-400 font-bold uppercase tracking-wider">Total Users</p>
-              <p className="text-lg font-extrabold text-slate-900 tabular-nums">{users.length}</p>
+              <p className="text-2xs text-slate-400 font-bold uppercase tracking-wider">Total</p>
+              <p className="text-base sm:text-lg font-extrabold text-slate-900 tabular-nums">{users.length}</p>
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-3.5 shadow-2xs">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center text-emerald-700">
+          <div className="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 flex items-center gap-2 sm:gap-3.5 shadow-2xs">
+            <div className="hidden sm:flex w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 items-center justify-center text-emerald-700">
               <Circle size={14} className="fill-current text-emerald-500" />
             </div>
             <div>
-              <p className="text-2xs text-slate-400 font-bold uppercase tracking-wider">Online Now</p>
-              <p className="text-lg font-extrabold text-emerald-700 tabular-nums">{onlineCount}</p>
+              <p className="text-2xs text-slate-400 font-bold uppercase tracking-wider">Online</p>
+              <p className="text-base sm:text-lg font-extrabold text-emerald-700 tabular-nums">{onlineCount}</p>
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-3.5 shadow-2xs">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/70 flex items-center justify-center text-amber-700">
+          <div className="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 flex items-center gap-2 sm:gap-3.5 shadow-2xs">
+            <div className="hidden sm:flex w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/70 items-center justify-center text-amber-700">
               <ShieldCheck size={18} />
             </div>
             <div>
               <p className="text-2xs text-slate-400 font-bold uppercase tracking-wider">Admins</p>
-              <p className="text-lg font-extrabold text-amber-800 tabular-nums">{adminCount}</p>
+              <p className="text-base sm:text-lg font-extrabold text-amber-800 tabular-nums">{adminCount}</p>
             </div>
           </div>
           
@@ -164,10 +164,10 @@ export default function UsersView({ onOpenChat, onAddEmployee, onOpenMobileSideb
           {user?.role === 'Admin' && (
             <div
               onClick={onAddEmployee}
-              className="bg-teal-600 hover:bg-teal-700 text-white rounded-2xl p-4 flex items-center justify-center gap-2 shadow-2xs cursor-pointer transition-colors active:scale-95 sm:col-span-3 lg:col-span-1"
+              className="col-span-3 bg-teal-600 hover:bg-teal-700 text-white rounded-2xl p-3 flex items-center justify-center gap-2 shadow-2xs cursor-pointer transition-colors active:scale-95"
               id="usersview-add-employee-btn"
             >
-              <Plus size={20} />
+              <Plus size={18} />
               <span className="font-bold text-sm">Add Employee</span>
             </div>
           )}
@@ -206,7 +206,7 @@ export default function UsersView({ onOpenChat, onAddEmployee, onOpenMobileSideb
       </div>
 
       {/* ── USERS GRID / TABLE ───────────────────────── */}
-      <div className="flex-1 overflow-y-auto px-3 sm:px-6 pt-2 pb-4 max-w-6xl w-full mx-auto">
+      <div className="flex-1 overflow-y-auto min-h-0 px-3 sm:px-6 pt-2 pb-4 max-w-6xl w-full mx-auto">
         <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden divide-y divide-slate-100">
           {filteredUsers.length === 0 ? (
             <div className="p-12 text-center text-slate-400">
