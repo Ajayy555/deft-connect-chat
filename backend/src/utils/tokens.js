@@ -43,7 +43,7 @@ const setRefreshCookie = (res, token) => {
   res.cookie('refreshToken', token, {
     httpOnly: true,
     secure: env.isProd,
-    sameSite: 'strict',
+    sameSite: env.isProd ? 'none' : 'lax',
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in ms
   });
 };
@@ -55,7 +55,7 @@ const clearRefreshCookie = (res) => {
   res.clearCookie('refreshToken', {
     httpOnly: true,
     secure: env.isProd,
-    sameSite: 'strict',
+    sameSite: env.isProd ? 'none' : 'lax',
   });
 };
 
