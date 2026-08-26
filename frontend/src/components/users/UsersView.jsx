@@ -127,7 +127,7 @@ export default function UsersView({ onOpenChat, onAddEmployee, onOpenMobileSideb
       />
 
       {/* ── STATS & SEARCH BAR ───────────────────────── */}
-      <div className="p-6 pb-2 space-y-4 max-w-6xl w-full mx-auto">
+      <div className="px-3 sm:px-6 pb-2 pt-3 sm:pt-6 space-y-3 sm:space-y-4 max-w-6xl w-full mx-auto">
         {/* Quick Stats Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           <div className="bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-3.5 shadow-2xs">
@@ -162,7 +162,7 @@ export default function UsersView({ onOpenChat, onAddEmployee, onOpenMobileSideb
           
           {/* Admin Action: Add Employee Button in Users View */}
           {user?.role === 'Admin' && (
-            <div 
+            <div
               onClick={onAddEmployee}
               className="bg-teal-600 hover:bg-teal-700 text-white rounded-2xl p-4 flex items-center justify-center gap-2 shadow-2xs cursor-pointer transition-colors active:scale-95 sm:col-span-3 lg:col-span-1"
               id="usersview-add-employee-btn"
@@ -174,18 +174,18 @@ export default function UsersView({ onOpenChat, onAddEmployee, onOpenMobileSideb
         </div>
 
         {/* Filter / Search Bar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs">
-          <div className="relative w-full sm:w-80">
+        <div className="flex flex-col gap-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs">
+          <div className="relative w-full">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by name or email…"
+              placeholder="Search by name or email..."
               className="w-full bg-slate-100 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 border border-slate-200 focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 w-full sm:w-auto">
+          <div className="flex items-center gap-1.5 flex-wrap">
             {['all', 'online', 'admin', 'employee'].map((role) => (
               <button
                 key={role}
@@ -198,7 +198,7 @@ export default function UsersView({ onOpenChat, onAddEmployee, onOpenMobileSideb
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70',
                 ].join(' ')}
               >
-                {role === 'all' ? 'All Members' : role}
+                {role === 'all' ? 'All Members' : role.charAt(0).toUpperCase() + role.slice(1)}
               </button>
             ))}
           </div>
@@ -206,7 +206,7 @@ export default function UsersView({ onOpenChat, onAddEmployee, onOpenMobileSideb
       </div>
 
       {/* ── USERS GRID / TABLE ───────────────────────── */}
-      <div className="flex-1 overflow-y-auto p-6 pt-2 max-w-6xl w-full mx-auto">
+      <div className="flex-1 overflow-y-auto px-3 sm:px-6 pt-2 pb-4 max-w-6xl w-full mx-auto">
         <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden divide-y divide-slate-100">
           {filteredUsers.length === 0 ? (
             <div className="p-12 text-center text-slate-400">
@@ -216,55 +216,44 @@ export default function UsersView({ onOpenChat, onAddEmployee, onOpenMobileSideb
             </div>
           ) : (
             filteredUsers.map((person) => (
-              <div
-                key={person._id}
-                className="flex items-center justify-between p-4 hover:bg-slate-50/80 transition-colors gap-4"
-              >
+              <div key={person._id} className="flex items-start sm:items-center justify-between p-3 sm:p-4 hover:bg-slate-50/80 transition-colors gap-3">
                 {/* User details */}
-                <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                  <Avatar user={person} size="md" showOnline />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm font-bold text-slate-900 truncate">
-                        {person.name}
-                      </p>
-                      <span
-                        className={`text-2xs font-extrabold px-2 py-0.5 rounded-full border ${
-                          person.role === 'Admin'
-                            ? 'bg-amber-50 text-amber-800 border-amber-200'
-                            : 'bg-slate-100 text-slate-600 border-slate-200'
-                        }`}
-                      >
-                        {person.role}
-                      </span>
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="flex-shrink-0">
+                    <Avatar user={person} size="md" showOnline />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-sm font-bold text-slate-900 truncate">{person.name}</p>
+                      <span className={`text-2xs font-extrabold px-2 py-0.5 rounded-full border flex-shrink-0 ${
+                        person.role === 'Admin'
+                          ? 'bg-amber-50 text-amber-800 border-amber-200'
+                          : 'bg-slate-100 text-slate-600 border-slate-200'
+                      }`}>{person.role}</span>
                     </div>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-2xs text-slate-400 flex items-center gap-1 truncate">
-                        <Mail size={12} />
+                    <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                      <span className="text-2xs text-slate-400 flex items-center gap-1 truncate max-w-[160px] sm:max-w-none">
+                        <Mail size={11} />
                         {person.email}
                       </span>
-                      <span className="text-2xs text-slate-300">•</span>
-                      <span
-                        className={`text-2xs font-bold ${
-                          person.isOnline ? 'text-emerald-600' : 'text-slate-400'
-                        }`}
-                      >
-                        {person.isOnline ? '● Online' : 'Offline'}
-                      </span>
+                      <span className="text-2xs text-slate-300 hidden sm:inline">•</span>
+                      <span className={`text-2xs font-bold ${
+                        person.isOnline ? 'text-emerald-600' : 'text-slate-400'
+                      }`}>{person.isOnline ? '● Online' : 'Offline'}</span>
                     </div>
                   </div>
                 </div>
 
-                {/* Actions: Send Message + Delete (Admin) */}
-                <div className="flex items-center gap-2 flex-shrink-0">
+                {/* Actions */}
+                <div className="flex items-center gap-1.5 flex-shrink-0">
                   <button
                     type="button"
                     onClick={() => handleStartChat(person._id)}
-                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-600 text-teal-800 hover:text-white border border-teal-200/80 hover:border-teal-600 text-xs font-bold shadow-2xs transition-all cursor-pointer active:scale-95"
+                    className="flex items-center gap-1.5 px-2 sm:px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-600 text-teal-800 hover:text-white border border-teal-200/80 hover:border-teal-600 text-xs font-bold shadow-2xs transition-all cursor-pointer active:scale-95"
                     title={`Send direct message to ${person.name}`}
                   >
                     <MessageSquare size={14} />
-                    <span>Send Message</span>
+                    <span className="hidden sm:inline">Message</span>
                   </button>
 
                   {user?.role === 'Admin' && (
@@ -274,7 +263,7 @@ export default function UsersView({ onOpenChat, onAddEmployee, onOpenMobileSideb
                       className="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                       title={`Remove ${person.name}`}
                     >
-                      <Trash2 size={15} />
+                      <Trash2 size={14} />
                     </button>
                   )}
                 </div>
