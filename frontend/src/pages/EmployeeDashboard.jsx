@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { Menu, LogOut } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import Sidebar from '../components/chat/Sidebar';
 import ChatsView from '../components/chat/ChatsView';
 import UsersView from '../components/users/UsersView';
@@ -8,24 +10,35 @@ import CreateGroupModal from '../components/admin/CreateGroupModal';
 import CreateEmployeeModal from '../components/admin/CreateEmployeeModal';
 import useAuthStore from '../store/authStore';
 import { requestFirebaseToken } from '../firebase/firebase';
-import { useEffect } from 'react';
+import { logout as logoutApi } from '../api/auth.api';
+import NotificationBell from '../components/common/NotificationBell';
+import Avatar from '../components/common/Avatar';
+import ProfileModal from '../components/common/ProfileModal';
 
 export default function EmployeeDashboard() {
+  const navigate = useNavigate();
   const { 
     upsertConversation, setActiveConversation, setUsers,
     currentView, setCurrentView 
   } = useChatStore();
-  const { user } = useAuthStore();
+  const { user, logout } = useAuthStore();
   const [showCreateGroup, setShowCreateGroup] = useState(false);
   const [showCreateEmployee, setShowCreateEmployee] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
   const [notificationPermission, setNotificationPermission] = useState(Notification.permission);
 
-  // useEffect(() => {
-  //   if (user && Notification.permission === 'granted') {
-  //     // requestFirebaseToken();
-  //   }
-  // }, [user]);
+    // useEffect(() => {
+    //   if (user && Notification.permission === 'granted') {
+    //     requestFirebaseToken();
+    //   }
+    // }, [user]);
+
+  const handleLogout = async () => {
+    await logoutApi().catch(() => {});
+    logout();
+    navigate('/login');
+  };
 
   const handleEnableNotifications = async () => {
     await requestFirebaseToken();
@@ -61,19 +74,41 @@ export default function EmployeeDashboard() {
       />
 
       {/* Main Workspace Area (Renders either ChatWindow OR UsersView) */}
-      {/* <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative">
-        {notificationPermission === 'default' && (
-          <div className="bg-teal-700 text-white px-4 py-2.5 flex items-center justify-between shadow-sm z-10 shrink-0 animate-fade-in">
-            <span className="text-xs font-semibold">Enable push notifications so you don't miss any messages!</span>
-            <button 
-              type="button"
-              onClick={handleEnableNotifications}
-              className="px-3 py-1.5 bg-white hover:bg-teal-50 text-teal-800 font-bold rounded-lg text-xs transition-colors cursor-pointer"
-            >
-              Enable
-            </button>
-          </div>
-        )}
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative">
+      {/* ── UNIFIED MOBILE TOP NAVBAR (hidden on desktop) ── */}
+      <header className="md:hidden flex items-center justify-between px-3 py-2.5 bg-white border-b border-slate-200 shrink-0 shadow-xs z-20">
+        {/* Left: Hamburger */}
+        <button
+          type="button"
+          onClick={() => setMobileSidebarOpen(true)}
+          className="flex items-center gap-2 p-1.5 rounded-xl text-slate-600 hover:bg-slate-100 cursor-pointer"
+        >
+          <Menu size={20} />
+        </button>
+
+        {/* Center: App name */}
+        <span className="text-sm font-extrabold text-teal-700 tracking-wide">Deft Connect</span>
+
+        {/* Right: Notifications + Avatar */}
+        <div className="flex items-center gap-1">
+          <NotificationBell />
+          <button
+            type="button"
+            onClick={() => setShowProfile(true)}
+            className="p-1 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
+          >
+            <Avatar user={user} size="sm" showOnline />
+          </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="p-1.5 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+            title="Sign Out"
+          >
+            <LogOut size={15} />
+          </button>
+        </div>
+      </header>
 
 
         {currentView === 'chat' ? (
@@ -90,7 +125,7 @@ export default function EmployeeDashboard() {
             onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
           />
         )}
-      </div> */}
+      </div>
 
       {/* Admin Action Modals */}
       {user?.role === 'Admin' && (
@@ -107,6 +142,9 @@ export default function EmployeeDashboard() {
           />
         </>
       )}
+
+      {/* Profile Modal (available for all roles on mobile) */}
+      <ProfileModal isOpen={showProfile} onClose={() => setShowProfile(false)} />
     </div>
   );
 }

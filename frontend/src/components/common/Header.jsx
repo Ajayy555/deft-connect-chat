@@ -12,7 +12,7 @@ export default function Header({ leftContent, onOpenMobileSidebar, onLogout, onS
   const { user } = useAuthStore();
 
   return (
-    <header className="flex items-center justify-between px-4 sm:px-5 py-3 bg-white border-b border-slate-200 shadow-2xs z-10 w-full">
+    <header className="hidden md:flex items-center justify-between px-4 sm:px-5 py-3 bg-white border-b border-slate-200 shadow-2xs z-10 w-full">
       <div className="flex items-center gap-3 min-w-0 flex-1">
         {onOpenMobileSidebar && (
           <button
