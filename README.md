@@ -23,7 +23,7 @@
 
 **Deft Connect** is a real-time team collaboration platform where an **Admin** manages users and groups, and **Employees** communicate via instant messaging. The system is built with security-first principles — every critical check is enforced at the backend, with the frontend serving as a UX layer only.
 
-> **Note:** This project intentionally contains **no location tracking, face recognition, or game mechanics**. It is a pure chat & user-management system whose UI layout is designed to be extensible for future features (such as geolocation-based features or image-based recognition) without requiring architectural changes.
+> **Note:** This is a pure **chat & user-management system** — no location tracking, face recognition, or game mechanics are implemented here. It is a technical assessment project demonstrating MERN stack, real-time architecture, and security best practices.
 
 ---
 
