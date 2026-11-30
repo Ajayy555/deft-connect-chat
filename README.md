@@ -1,208 +1,277 @@
-# App Deft Connect — Real-time Collaboration & User Management System
+# Deft Connect — Team Chat & User Management System
 
-> A production-grade full-stack real-time collaboration application built for team messaging.  
-> Implements Role-Based Access Control (RBAC), multi-tab presence synchronization, real-time notifications, file uploads, voice notes, and group chats with dynamic member administration.
+<p align="center">
+  <img src="./frontend/public/logo.png" alt="Deft Connect Logo" width="80" />
+</p>
 
----
+<p align="center">
+  A production-grade, real-time team messaging platform with Role-Based Access Control (RBAC), built as a full-stack technical assessment using the MERN stack + Socket.IO.
+</p>
 
-## Table of Contents
-
-- [Overview](#overview)
-- [Tech Stack](#tech-stack)
-- [Architecture](#architecture)
-- [Security](#security)
-- [Database Design](#database-design)
-- [API Reference](#api-reference)
-- [Socket.IO Events](#socketio-events)
-- [Getting Started](#getting-started)
-- [Deployment Guide](#deployment-guide)
-- [Project Structure](#project-structure)
-- [Testing](#testing)
+<p align="center">
+  <img src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=white" />
+  <img src="https://img.shields.io/badge/Node.js-Express-339933?style=flat-square&logo=node.js&logoColor=white" />
+  <img src="https://img.shields.io/badge/MongoDB-Mongoose-47A248?style=flat-square&logo=mongodb&logoColor=white" />
+  <img src="https://img.shields.io/badge/Socket.IO-4.x-010101?style=flat-square&logo=socket.io&logoColor=white" />
+  <img src="https://img.shields.io/badge/JWT-Auth-000000?style=flat-square&logo=jsonwebtokens&logoColor=white" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-3.x-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" />
+</p>
 
 ---
 
 ## Overview
 
-App Deft Connect is a secure, real-time team collaboration platform with role-based access control (RBAC). It supports two primary roles:
+**Deft Connect** is a real-time team collaboration platform where an **Admin** manages users and groups, and **Employees** communicate via instant messaging. The system is built with security-first principles — every critical check is enforced at the backend, with the frontend serving as a UX layer only.
 
-| Role | Capabilities |
-|---|---|
-| **Admin** | Access workspace · Create/delete employees · Create groups · Manage group members · View all conversations |
-| **Employee** | Access workspace · View employee directory · Send/receive direct & group messages · Custom profiles |
+> **Note:** This project intentionally contains **no location tracking, face recognition, or game mechanics**. It is a pure chat & user-management system whose UI layout is designed to be extensible for future features (such as geolocation-based features or image-based recognition) without requiring architectural changes.
 
-### Key System Enhancements
+---
 
-- 👥 **Group Member Administration:** Admins can dynamically add or remove members in existing groups in real-time.
-- 🔔 **Real-Time Group Notifications:** Dynamic badge updates and interactive toast banners trigger instantly when a user is added to a group.
-- ⚡ **Multi-Instance Presence Debounce:** A 3-second server-side debounce logic prevents status flickering and duplicate online toasts when a user refreshes or switches tabs.
-- 🚀 **View-Switching on Interaction:** Clicking on a toast banner or notification bell dropdown automatically switches the dashboard view to focus on the selected conversation.
-- 🔐 **Instant Deletion Session Termination:** If an Admin deletes a user account, the user is instantly kicked out of their active session, logged out, and redirected to the login screen.
-- 🔒 **Secure Service Worker:** Service worker credential exposure is eliminated; credentials are passed dynamically via query parameters on registration.
-- 💬 **Smart Notification Suppression:** Chat message notifications are suppressed if a user is actively online in the workspace (only group add invites trigger notification banners).
+## Features
+
+### Authentication & Security
+- **JWT dual-token strategy** — 15-minute access token (in-memory) + 7-day httpOnly refresh token (cookie)
+- **Refresh token rotation** with reuse-detection (stolen token invalidates all sessions)
+- **bcrypt** password hashing (cost factor 12)
+- **Helmet** security headers + custom Content Security Policy
+- **Rate limiting** on login (`express-rate-limit`) and message flood-control via socket (token-bucket)
+- **NoSQL injection prevention** (`express-mongo-sanitize`)
+- CORS locked to frontend origin only
+
+### Role-Based Access Control (RBAC)
+| Action | Admin | Employee |
+|---|:---:|:---:|
+| Login | ✅ | ✅ |
+| View all users | ✅ | ✅ |
+| Create employee account | ✅ | ❌ |
+| Delete employee | ✅ | ❌ |
+| Create group chat | ✅ | ❌ |
+| Add/remove group members | ✅ | ❌ |
+| Send & receive messages | ✅ | ✅ |
+| View chat history | ✅ | ✅ |
+
+> RBAC is enforced at **three layers**: route middleware (`authorize()`), Socket.IO handshake, and per-resource membership checks.
+
+### Real-Time Chat (Socket.IO)
+- Instant message delivery without page refresh
+- **Typing indicators** broadcast to conversation members
+- **Online/Offline presence** with `lastSeenAt` timestamp
+- **Seen / Read receipts** — per-message `seenBy` array updated in real-time
+- In-memory socket flood control (20 messages / 5 seconds per user)
+
+### Messaging Capabilities
+- Text messages
+- **Image & file uploads** (Multer → Cloudinary or local `/uploads`)
+- **Voice note recording** (browser `MediaRecorder` API → webm/opus upload → audio player)
+- In-chat media preview
+
+### Admin Dashboard
+- Employee data table with search & sort
+- Create / delete employees
+- Create group conversations with any set of members
+- Add/remove members from existing groups
+
+### Performance & DB Optimizations
+- **Cursor-based pagination** for chat history (no `skip/limit`)
+- Denormalized `lastMessage` on `Conversation` for O(1) sidebar loads
+- Compound index `{ conversationId: 1, createdAt: -1 }` on messages
+- `.lean()` queries + `.select()` projections throughout
+- `Promise.all` for independent parallel database reads
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology | Reason |
-|---|---|---|
-| **Frontend** | React 18 + Vite | Fast HMR, modern hooks, responsive layout |
-| **Styling** | Vanilla CSS (Tailwind) | Curated color system (Deep Teal & Slate) |
-| **State** | Zustand | Minimal boilerplate, reactive cross-component sync |
-| **Backend** | Node.js + Express | Highly scalable REST API routing |
-| **Database** | MongoDB Atlas | Flexible document model with cursor indexing |
-| **Real-time** | Socket.IO | Persistent bi-directional channels, room support |
-| **Auth** | Bearer JWT + Refresh Cookie | Stateless access tokens + rotated HTTP-only refresh tokens |
-| **File storage** | Cloudinary | Auto-optimized CDN delivery for images/voice/files |
+| Layer | Technology |
+|---|---|
+| Frontend | React 18 (Vite) |
+| Styling | Tailwind CSS v3 (custom design system) |
+| State | Zustand (auth + chat stores) |
+| Backend | Node.js + Express |
+| Database | MongoDB + Mongoose |
+| Realtime | Socket.IO v4 |
+| Auth | JWT (access + refresh tokens) |
+| File Storage | Multer → Cloudinary (or local disk fallback) |
+| Validation | Zod schemas on every route |
+| Testing | Jest + Supertest + `mongodb-memory-server` |
+| Notifications | Firebase Cloud Messaging (FCM) |
 
 ---
 
-## Architecture
+## Project Structure
 
 ```
-┌─────────────────────────┐         ┌──────────────────────────────────┐
-│      Browser Client     │  REST   │          Express Server          │
-│   React 18 + Zustand    │◄───────►│  Routes → Middlewares → Control  │
-│  Socket.IO (Auto Room)  │         │                                  │
-│                         │  WS     │         Socket.IO Server         │
-│                         │◄───────►│  Auth → Chat → Presence handlers │
-└─────────────────────────┘         └──────────────┬───────────────────┘
-                                                   │ Mongoose ODM
-                                                   ▼
-                                         ┌──────────────────┐
-                                         │  MongoDB Atlas   │
-                                         │  Users           │
-                                         │  Conversations   │
-                                         │  Messages        │
-                                         └──────────────────┘
+team-chat-assignment/
+├── backend/
+│   ├── app.js                   # Express app — middleware, routes, security
+│   ├── server.js                # HTTP server + Socket.IO bootstrap
+│   ├── seed.js                  # Database seed script
+│   └── src/
+│       ├── config/              # DB connection, env validation
+│       ├── controllers/         # auth, user, conversation, message
+│       ├── middlewares/         # authenticate, authorize, rateLimiter, upload, validate, errorHandler
+│       ├── models/              # User, Conversation, Message, Notification
+│       ├── routes/              # REST API route definitions
+│       ├── services/            # Firebase, file storage adapters
+│       ├── sockets/             # Socket.IO auth, chat, presence handlers
+│       ├── tests/               # auth.test.js, rbac.test.js, message.test.js
+│       ├── utils/               # tokens.js, apiResponse.js, asyncHandler.js
+│       └── validators/          # Zod schemas (auth, user, message)
+│
+└── frontend/
+    └── src/
+        ├── api/                 # Axios instance + per-resource API modules
+        ├── components/
+        │   ├── admin/           # EmployeeTable, CreateEmployeeModal, CreateGroupModal
+        │   ├── chat/            # Sidebar, ChatWindow, MessageBubble, MessageInput,
+        │   │                    #   VoiceRecorder, TypingIndicator, SeenTicks, AttachmentPreview
+        │   └── common/          # Button, Modal, ConfirmDialog, Avatar, Skeleton
+        ├── hooks/               # useSocket.js
+        ├── pages/               # LoginPage, AdminDashboard, EmployeeDashboard, ForbiddenPage
+        ├── routes/              # ProtectedRoute, AdminRoute, AppRoutes
+        ├── store/               # authStore.js, chatStore.js, notificationStore.js
+        └── styles/              # Custom Tailwind design tokens
 ```
 
 ---
 
-## Security
+## REST API Reference
 
-- **Password Hashing:** `bcryptjs` with cost factor **12**.
-- **Admin Privilege Restriction:** Main user CRUD (`GET /api/users`) is protected by `authorize('Admin')`. Workspace chats use `/api/users/workspace` which hides administrative fields.
-- **Refresh Token Rotation:** Rotating HTTP-only, secure, SameSite=Strict cookies. Presenting an already-used refresh token triggers a security wipe of all sessions.
-- **Sender Validation:** Senders are always populated from `req.user._id` or `socket.user._id` — payloads trying to spoof user identities are discarded.
-- **File Security:** UUID filename regeneration, strict MIME whitelisting, and a 10MB file limit.
-
----
-
-## API Reference
-
-| Method | Path | Access | Description |
+| Method | Endpoint | Access | Description |
 |---|---|---|---|
-| `POST` | `/api/auth/login` | Public | Login, sets rotated HTTP-Only refresh cookie |
-| `POST` | `/api/auth/refresh` | Cookie | Silent access token rotation |
-| `POST` | `/api/auth/logout` | Authenticated | Revokes refresh token, clears cookie |
-| `POST` | `/api/users` | **Admin** | Create new employee profile |
-| `GET` | `/api/users` | **Admin** | List all registered users (admin panel) |
-| `GET` | `/api/users/workspace` | Authenticated | Fetch clean directory list for direct messaging |
-| `DELETE` | `/api/users/:id` | **Admin** | Remove user (emits `user_deleted` and cascades) |
-| `GET` | `/api/conversations` | Authenticated | Sidebar active chats list |
-| `POST` | `/api/conversations/direct/:userId` | Authenticated | Fetch or create a direct chat (emits `new_conversation` room sync) |
-| `POST` | `/api/conversations/group` | **Admin** | Create group chat |
-| `PATCH` | `/api/conversations/:id/members` | **Admin** | Dynamic update (add/remove) of group members |
-| `GET` | `/api/conversations/:id/messages` | Member | Paginated chat history cursor (`?before=<ISO date>`) |
-| `POST` | `/api/conversations/:id/messages` | Member | Send text |
-| `POST` | `/api/conversations/:id/messages/upload` | Member | Upload image/file/voice notes |
+| `POST` | `/api/auth/login` | Public | Login, returns access token + sets refresh cookie |
+| `POST` | `/api/auth/refresh` | Public (cookie) | Rotate refresh token, issue new access token |
+| `POST` | `/api/auth/logout` | Authenticated | Clear cookie + invalidate refresh token |
+| `POST` | `/api/users` | Admin | Create employee account |
+| `GET` | `/api/users` | Authenticated | List all users (no passwords) |
+| `GET` | `/api/users/me` | Authenticated | Current user profile |
+| `DELETE` | `/api/users/:id` | Admin | Delete employee |
+| `GET` | `/api/conversations` | Authenticated | Sidebar list, sorted by last message |
+| `POST` | `/api/conversations/direct/:userId` | Authenticated | Get-or-create 1:1 conversation |
+| `POST` | `/api/conversations/group` | Admin | Create group conversation |
+| `PATCH` | `/api/conversations/:id/members` | Admin | Add/remove group members |
+| `GET` | `/api/conversations/:id/messages` | Member only | Cursor-paginated message history |
+| `POST` | `/api/conversations/:id/messages` | Member only | Send text message |
+| `POST` | `/api/conversations/:id/messages/upload` | Member only | Upload image / file / voice note |
+| `PATCH` | `/api/messages/:id/seen` | Authenticated | Mark message as seen |
+| `GET` | `/api/health` | Public | Health check |
+
+---
+
+## Socket.IO Events
+
+### Client → Server
+| Event | Payload | Description |
+|---|---|---|
+| `join_conversations` | — | Auto-join all conversation rooms |
+| `send_message` | `{ conversationId, type, text?, attachment? }` | Send a message |
+| `typing` | `{ conversationId }` | Broadcast typing indicator |
+| `stop_typing` | `{ conversationId }` | Stop typing indicator |
+| `mark_seen` | `{ conversationId, messageId }` | Mark single message seen |
+| `mark_conversation_seen` | `{ conversationId }` | Mark all unread messages seen |
+
+### Server → Client
+| Event | When |
+|---|---|
+| `receive_message` | New message in a conversation room |
+| `message_seen` | A member read a message |
+| `conversation_seen` | All messages marked seen |
+| `typing` / `stop_typing` | Presence of typing in a conversation |
+| `user_online` / `user_offline` | Presence change |
+| `error` | Validation/auth failure on a socket action |
 
 ---
 
 ## Getting Started
 
-### Local Setup
+### Prerequisites
+- Node.js ≥ 18
+- MongoDB (local or Atlas URI)
+- Cloudinary account *(optional — falls back to local disk storage)*
 
-1. **Install Dependencies:**
-   ```bash
-   # Backend
-   cd backend
-   npm install
+### 1. Clone & Install
 
-   # Frontend
-   cd ../frontend
-   npm install
-   ```
-
-2. **Database Setup:**
-   Ensure MongoDB is running locally on port `27017` or prepare your MongoDB Atlas connection string.
-
-3. **Seeding Admin:**
-   Run `node seed.js` inside the `/backend` folder to generate the initial seed user:
-   - **Email:** `admin@teamchat.com`
-   - **Password:** `Admin@1234`
-
-4. **Environment Configuration:**
-   Configure `backend/.env` with your values (port, secrets, MongoDB URI, Cloudinary).
-
-5. **Start Dev Servers:**
-   ```bash
-   # Backend (http://localhost:5000)
-   npm run dev
-
-   # Frontend (http://localhost:5173 / http://localhost:5174)
-   npm run dev
-   ```
-
----
-
-## Deployment Guide
-
-### 1. Backend Deployment (Render)
-Render is an excellent platform for hosting Node.js + Express + Socket.IO servers.
-
-1. **Create Web Service:**
-   - Log in to [Render](https://render.com/) and click **New > Web Service**.
-   - Connect your GitHub repository.
-2. **Build & Start Settings:**
-   - **Root Directory:** `backend`
-   - **Build Command:** `npm install`
-   - **Start Command:** `node server.js`
-3. **Environment Variables:**
-   Add these keys under the **Environment** tab:
-   - `PORT`: `5000` or leave it to Render default
-   - `NODE_ENV`: `production`
-   - `MONGO_URI`: Your MongoDB Atlas cluster connection string
-   - `FRONTEND_ORIGIN`: Your frontend Vercel URL (e.g. `https://your-frontend-app.vercel.app`)
-   - `JWT_ACCESS_SECRET`: Generate a secure secret string
-   - `JWT_REFRESH_SECRET`: Generate a secure secret string
-   - `CLOUDINARY_CLOUD_NAME`: (Optional for file uploads)
-   - `CLOUDINARY_API_KEY`: (Optional)
-   - `CLOUDINARY_API_SECRET`: (Optional)
-
-### 2. Frontend Deployment (Vercel)
-Vercel is the recommended environment for high-performance React deployment.
-
-1. **Connect Repository:**
-   - Go to [Vercel](https://vercel.com/) and click **Add New > Project**.
-   - Select your repository.
-2. **Framework & Root Settings:**
-   - **Framework Preset:** `Vite`
-   - **Root Directory:** `frontend`
-3. **Environment Variables:**
-   Add the following environment variable to link to your backend server:
-   - **Name:** `VITE_BACKEND_URL`
-   - **Value:** `https://your-backend-app.onrender.com` (Your Render deployment URL without a trailing slash)
-4. **Configure Redirects (Vite SPA compatibility):**
-   Create a `vercel.json` file inside the `frontend` folder to handle routing fallbacks properly:
-   ```json
-   {
-     "rewrites": [
-       { "source": "/(.*)", "destination": "/index.html" }
-     ]
-   }
-   ```
-5. **Deploy:** Click **Deploy**. Vercel will build the project and host the static files.
-
----
-
-## Testing
-
-Backend test suites cover RBAC security and messaging flows:
 ```bash
-cd backend
-npm test
+git clone https://github.com/<your-username>/team-chat-assignment.git
+cd team-chat-assignment
+
+# Backend
+cd backend && npm install
+
+# Frontend
+cd ../frontend && npm install
 ```
 
-*Developed for App Deft Connect Technical Assessment · 2026*
+### 2. Environment Variables
+
+```bash
+# backend/.env  (copy from .env.example)
+PORT=5000
+NODE_ENV=development
+MONGO_URI=mongodb://localhost:27017/team-chat
+JWT_ACCESS_SECRET=<your-long-random-secret>
+JWT_REFRESH_SECRET=<your-long-random-secret>
+JWT_ACCESS_EXPIRES_IN=15m
+JWT_REFRESH_EXPIRES_IN=7d
+FRONTEND_ORIGIN=http://localhost:5173
+BCRYPT_ROUNDS=12
+
+# Optional — Cloudinary (auto-switches from local disk if provided)
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+```
+
+```bash
+# frontend/.env
+VITE_API_URL=http://localhost:5000/api
+VITE_SOCKET_URL=http://localhost:5000
+```
+
+### 3. Seed the Database
+
+```bash
+cd backend
+node seed.js
+```
+
+This creates a default Admin account:
+- **Email:** `admin@teamchat.com`
+- **Password:** `Admin@1234`
+
+### 4. Run
+
+```bash
+# Terminal 1 — Backend
+cd backend && npm run dev
+
+# Terminal 2 — Frontend
+cd frontend && npm run dev
+```
+
+Open [http://localhost:5173](http://localhost:5173)
+
+### 5. Run Tests
+
+```bash
+cd backend && npm test
+```
+
+Tests use `mongodb-memory-server` — no live DB required.
+
+---
+
+## Security Highlights
+
+- Passwords hashed with **bcrypt** (cost 12); never stored in plain text
+- Refresh tokens **hashed before DB storage**; reuse triggers full session wipe
+- `req.user._id` is the **only** source of truth for sender identity — `senderId` from request body is never trusted
+- File uploads: MIME whitelist, 10 MB limit, **randomized filenames** (UUID), served via controlled static route
+- All secrets in `.env` (gitignored); `.env.example` committed for reference
+- Centralized error handler — no stack traces or Mongo errors leak to the client in production
+
+---
+
+## License
+
+MIT
